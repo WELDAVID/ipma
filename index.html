@@ -328,6 +328,8 @@ const I18N2={"ko": {"eNameBad": "성명을 정확히 입력해 주세요. (2자 
 for(const k in I18N2)Object.assign(I18N[k],I18N2[k]);
 const I18N3={"ko": {"nlAgree": "선교연합 소식지(이메일)를 받겠습니다. (선택)", "eNlEmail": "소식지를 받으시려면 이메일을 적어 주세요."}, "en": {"nlAgree": "I'd like to receive IPMA news by email. (Optional)", "eNlEmail": "Please enter your email to receive the newsletter."}, "ja": {"nlAgree": "宣教連合のニュースレター（メール）を受け取ります。（任意）", "eNlEmail": "ニュースレターを受け取るにはメールアドレスを入力してください。"}, "zh": {"nlAgree": "我愿意通过电子邮件接收联合会通讯。（选填）", "eNlEmail": "如需接收通讯，请填写电子邮件。"}, "es": {"nlAgree": "Deseo recibir el boletín de IPMA por correo. (Opcional)", "eNlEmail": "Introduzca su correo para recibir el boletín."}, "fr": {"nlAgree": "Je souhaite recevoir la lettre d'information de l'IPMA par e-mail. (Facultatif)", "eNlEmail": "Veuillez saisir votre e-mail pour recevoir la lettre d'information."}, "de": {"nlAgree": "Ich möchte den IPMA-Newsletter per E-Mail erhalten. (Optional)", "eNlEmail": "Bitte geben Sie Ihre E-Mail-Adresse für den Newsletter ein."}, "pt": {"nlAgree": "Desejo receber o boletim da IPMA por e-mail. (Opcional)", "eNlEmail": "Informe seu e-mail para receber o boletim."}, "ru": {"nlAgree": "Я хочу получать новости IPMA по эл. почте. (Необязательно)", "eNlEmail": "Укажите эл. почту, чтобы получать новости."}, "he": {"nlAgree": "אני מעוניין/ת לקבל את עלון IPMA בדוא״ל. (לא חובה)", "eNlEmail": "כדי לקבל את העלון, נא להזין כתובת דוא״ל."}, "ar": {"nlAgree": "أرغب في تلقي نشرة IPMA عبر البريد الإلكتروني. (اختياري)", "eNlEmail": "يرجى إدخال بريدك الإلكتروني لتلقي النشرة."}};
 for(const k in I18N3)Object.assign(I18N[k],I18N3[k]);
+const I18N4={"ko": {"eDup": "이미 신청하신 연락처 또는 이메일입니다. 변경할 내용이 있으면 010-7451-7227로 문의해 주세요."}, "en": {"eDup": "This phone number or email has already been registered. To change your details, please contact 010-7451-7227."}, "ja": {"eDup": "この電話番号またはメールアドレスはすでに申し込み済みです。変更は010-7451-7227までお問い合わせください。"}, "zh": {"eDup": "该电话号码或电子邮件已经申请过。如需修改，请联系 010-7451-7227。"}, "es": {"eDup": "Este teléfono o correo ya está registrado. Para cambiar sus datos, contacte al 010-7451-7227."}, "fr": {"eDup": "Ce numéro ou cet e-mail est déjà enregistré. Pour modifier vos informations, contactez le 010-7451-7227."}, "de": {"eDup": "Diese Telefonnummer oder E-Mail ist bereits registriert. Für Änderungen wenden Sie sich bitte an 010-7451-7227."}, "pt": {"eDup": "Este telefone ou e-mail já está registrado. Para alterar seus dados, contate 010-7451-7227."}, "ru": {"eDup": "Этот номер или e-mail уже зарегистрирован. Чтобы изменить данные, свяжитесь с 010-7451-7227."}, "he": {"eDup": "מספר הטלפון או הדוא\"ל כבר רשומים. לשינוי פרטים פנו אל 010-7451-7227."}, "ar": {"eDup": "رقم الهاتف أو البريد الإلكتروني مسجل مسبقًا. لتعديل بياناتك يرجى التواصل على 010-7451-7227."}};
+for(const k in I18N4)if(I18N[k])Object.assign(I18N[k],I18N4[k]);
 const CC=[["KR", "82"], ["US", "1"], ["CA", "1"], ["JP", "81"], ["CN", "86"], ["TW", "886"], ["HK", "852"], ["MN", "976"], ["PH", "63"], ["VN", "84"], ["TH", "66"], ["ID", "62"], ["MY", "60"], ["SG", "65"], ["KH", "855"], ["MM", "95"], ["NP", "977"], ["IN", "91"], ["UZ", "998"], ["KZ", "7"], ["RU", "7"], ["UA", "380"], ["AU", "61"], ["NZ", "64"], ["GB", "44"], ["DE", "49"], ["FR", "33"], ["ES", "34"], ["IT", "39"], ["PT", "351"], ["NL", "31"], ["CH", "41"], ["SE", "46"], ["IL", "972"], ["AE", "971"], ["SA", "966"], ["TR", "90"], ["EG", "20"], ["ZA", "27"], ["KE", "254"], ["NG", "234"], ["GH", "233"], ["ET", "251"], ["BR", "55"], ["MX", "52"], ["AR", "54"], ["CL", "56"], ["CO", "57"], ["PE", "51"], ["GT", "502"]];
 const LANG_CC={ko:'KR',en:'US',ja:'JP',zh:'CN',es:'ES',fr:'FR',de:'DE',pt:'BR',ru:'RU',he:'IL',ar:'SA'};
 let ccTouched=false;
@@ -470,11 +472,16 @@ $('f').addEventListener('submit',async e=>{
  let sent=false;
  if(SHEET_URL && !$('hp').value){
   const btn=e.submitter||document.querySelector('.submit'); btn.disabled=true; btn.textContent=T('sending');
+  const body=()=>new URLSearchParams({kind,amount,way:val('way'),name:nm,phone:ph,email:em,agree:'동의',newsletter:$('nl').checked?'동의':'미동의'});
+  let reply='';
   try{
-   await fetch(SHEET_URL,{method:'POST',mode:'no-cors',body:new URLSearchParams({kind,amount,way:val('way'),name:nm,phone:ph,email:em,agree:'동의',newsletter:$('nl').checked?'동의':'미동의'})});
-   sent=true;
-  }catch(_){sent=false}
+   const r=await fetch(SHEET_URL,{method:'POST',body:body()});
+   reply=(await r.text()).trim(); sent=true;
+  }catch(_){
+   try{await fetch(SHEET_URL,{method:'POST',mode:'no-cors',body:body()});sent=true}catch(__){sent=false}
+  }
   btn.disabled=false; btn.textContent=T('submit');
+  if(reply==='dup'){fieldErr('fPh','phErr',T('eDup'));$('err').textContent=T('eDup');$('ph').focus();return;}
  }
  $('doneTitle').textContent=sent?T('okT'):T('failT');
  $('doneMsg').textContent=sent?T('okM'):T('failM');
